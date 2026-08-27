@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RecoverIQ Dashboard</title>
+
+    <!-- Razorpay Checkout -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0b0b0b;
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1600px;
+            margin: 30px auto;
+        }
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 34px;
+        }
+
+        .header p {
+            margin: 5px 0 0;
+            color: #999;
+            font-size: 18px;
+        }
+
+        .refresh-btn {
+            background: #171717;
+            color: white;
+            border: 1px solid #333;
+            padding: 12px 22px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .refresh-btn:hover {
+            background: #222;
+        }
+
+        /* =========================
+           STATS
+        ========================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 38px;
+        }
+
+        .stat-card {
+            background: #171717;
+            border: 1px solid #292929;
+            border-radius: 16px;
+            padding: 28px;
+        }
+
+        .stat-title {
+            color: #aaa;
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+
+        .stat-value {
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .failed {
+            color: #ff5c67;
+        }
+
+        .risk {
+            color: #ffb43b;
+        }
+
+        .priority {
+            color: #ff5c67;
+        }
+
+        .recoverable {
+            color: #35d98b;
+        }
+
+        /* =========================
+           PAYMENT
+        ========================= */
+
+        .payment-card {
+            background: #171717;
+            border: 1px solid #292929;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 36px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-card h2 {
+            margin: 0 0 20px;
+            font-size: 28px;
+        }
+
+        .payment-amount {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .payment-subtitle {
+            color: #999;
+            font-size: 18px;
+        }
+
+        .payment-status {
+            color: #aaa;
+            margin-top: 18px;
+            font-size: 16px;
+            min-height: 20px;
+        }
+
+        .pay-btn {
+            background: #3395ff;
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .pay-btn:hover {
+            opacity: 0.9;
+        }
+
+        .pay-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* =========================
+           RECOVERY CASES
+        ========================= */
+
+        .cases-card {
+            background: #171717;
+            border: 1px solid #292929;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .cases-title {
+            padding: 28px;
+            font-size: 28px;
+            font-weight: bold;
+            border-bottom: 1px solid #292929;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        th {
+            text-align: left;
+            padding: 20px;
+            color: #999;
+            font-size: 14px;
+            border-bottom: 1px solid #292929;
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid #292929;
+            font-size: 15px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .case-id {
+            font-weight: bold;
+            color: white;
+        }
+
+        .payment-id {
+            color: #ddd;
+        }
+
+        /* =========================
+           BADGES
+        ========================= */
+
+        .badge {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .badge-high {
+            background: #402126;
+            color: #ff6670;
+        }
+
+        .badge-medium {
+            background: #3b321f;
+            color: #ffbd4a;
+        }
+
+        .badge-low {
+            background: #21352c;
+            color: #48d890;
+        }
+
+        .badge-open {
+            background: #3b301e;
+            color: #ffbd4a;
+        }
+
+        .badge-recovered {
+            background: #19372b;
+            color: #45dc91;
+        }
+
+        .recovery-percent {
+            color: #35d98b;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* =========================
+           ACTION BUTTONS
+        ========================= */
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            border: none;
+            border-radius: 20px;
+            padding: 9px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .retry-btn {
+            background: #21354a;
+            color: #4da3ff;
+        }
+
+        .retry-btn:hover {
+            background: #294563;
+        }
+
+        .message-btn {
+            background: #332a43;
+            color: #c18cff;
+        }
+
+        .message-btn:hover {
+            background: #44375a;
+        }
+
+        .recover-btn {
+            background: #19382c;
+            color: #45dc91;
+        }
+
+        .recover-btn:hover {
+            background: #244d3c;
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* =========================
+           MESSAGES
+        ========================= */
+
+        .message {
+            padding: 30px;
+            color: #999;
+            text-align: center;
+        }
+
+        .error {
+            color: #ff5c67;
+        }
+
+        /* =========================
+           MODAL
+        ========================= */
+
+        .modal {
+            display: none;
+
+            position: fixed;
+            inset: 0;
+
+            background: rgba(0, 0, 0, 0.75);
+
+            justify-content: center;
+            align-items: center;
+
+            z-index: 9999;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 550px;
+
+            background: #181818;
+            border: 1px solid #333;
+            border-radius: 16px;
+
+            padding: 30px;
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+        }
+
+        .modal-message {
+            color: #ccc;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+
+            background: #333;
+            color: white;
+
+            border: none;
+
+            padding: 10px 18px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 900px) {
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .payment-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 25px;
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .container {
+                width: 94%;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="header">
+
+        <div>
+
+            <h1>
+                RecoverIQ
+            </h1>
+
+            <p>
+                AI Revenue Recovery Dashboard
+            </p>
+
+        </div>
+
+        <button
+            class="refresh-btn"
+            onclick="loadDashboard()"
+        >
+            ↻ Refresh
+        </button>
+
+    </div>
+
+
+    <!-- =========================
+         STATS
+    ========================= -->
+
+    <div class="stats">
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Failed Payments
+            </div>
+
+            <div
+                id="failedPayments"
+                class="stat-value failed"
+            >
+                -
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Revenue at Risk
+            </div>
+
+            <div
+                id="revenueAtRisk"
+                class="stat-value risk"
+            >
+                -
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                High Priority Cases
+            </div>
+
+            <div
+                id="highPriorityCases"
+                class="stat-value priority"
+            >
+                -
+            </div>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <div class="stat-title">
+                Estimated Recoverable
+            </div>
+
+            <div
+                id="estimatedRecoverable"
+                class="stat-value recoverable"
+            >
+                -
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         TEST PAYMENT
+    ========================= -->
+
+    <div class="payment-card">
+
+        <div>
+
+            <h2>
+                Test Payment
+            </h2>
+
+            <div class="payment-amount">
+                ₹500
+            </div>
+
+            <div class="payment-subtitle">
+                Razorpay Test Mode
+            </div>
+
+            <div
+                id="paymentStatus"
+                class="payment-status"
+            >
+            </div>
+
+        </div>
+
+
+        <button
+            id="payButton"
+            class="pay-btn"
+            onclick="startPayment()"
+        >
+            Pay ₹500
+        </button>
+
+    </div>
+
+
+    <!-- =========================
+         RECOVERY CASES
+    ========================= -->
+
+    <div class="cases-card">
+
+        <div class="cases-title">
+            Recovery Cases
+        </div>
+
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Case ID
+                        </th>
+
+                        <th>
+                            Payment
+                        </th>
+
+                        <th>
+                            Amount
+                        </th>
+
+                        <th>
+                            Failure
+                        </th>
+
+                        <th>
+                            Priority
+                        </th>
+
+                        <th>
+                            Recovery
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="casesBody">
+
+                    <tr>
+
+                        <td
+                            colspan="8"
+                            class="message"
+                        >
+                            Loading recovery cases...
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     CUSTOMER MESSAGE MODAL
+========================= -->
+
+<div
+    id="messageModal"
+    class="modal"
+>
+
+    <div class="modal-content">
+
+        <h2>
+            AI Recovery Message
+        </h2>
+
+        <div
+            id="modalMessage"
+            class="modal-message"
+        >
+        </div>
+
+        <button
+            class="close-btn"
+            onclick="closeMessageModal()"
+        >
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /*
+    =========================================================
+    IMPORTANT API CONFIGURATION
+    =========================================================
+
+    We intentionally use window.location.origin.
+
+    If you open:
+
+        http://127.0.0.1:8000/app
+
+    API becomes:
+
+        http://127.0.0.1:8000
+
+    If you open:
+
+        https://YOUR-NGROK-URL.ngrok-free.dev/app
+
+    API becomes:
+
+        https://YOUR-NGROK-URL.ngrok-free.dev
+
+    DO NOT open this page using VS Code Live Server :5500.
+    */
+
+    const API_BASE = window.location.origin;
+
+
+    console.log(
+        "RecoverIQ API:",
+        API_BASE
+    );
+
+
+    /*
+    =========================================================
+    API HELPER
+    =========================================================
+    */
+
+    async function apiFetch(
+        endpoint,
+        options = {}
+    ) {
+
+        const response = await fetch(
+            API_BASE + endpoint,
+            {
+                ...options,
+
+                headers: {
+                    "Accept": "application/json",
+
+                    ...(options.body
+                        ? {
+                            "Content-Type":
+                                "application/json"
+                        }
+                        : {}),
+
+                    ...(options.headers || {})
+                }
+            }
+        );
+
+
+        if (!response.ok) {
+
+            let message =
+                "HTTP " +
+                response.status;
+
+
+            try {
+
+                const errorData =
+                    await response.json();
+
+
+                if (errorData.detail) {
+
+                    message =
+                        errorData.detail;
+
+                }
+
+                else if (errorData.message) {
+
+                    message =
+                        errorData.message;
+
+                }
+
+            }
+
+            catch (error) {
+
+                // Response was not JSON.
+
+            }
+
+
+            throw new Error(message);
+
+        }
+
+
+        return response.json();
+
+    }
+
+
+    /*
+    =========================================================
+    LOAD DASHBOARD
+    =========================================================
+    */
+
+    async function loadDashboard() {
+
+        await Promise.all([
+            loadStats(),
+            loadCases()
+        ]);
+
+    }
+
+
+    /*
+    =========================================================
+    LOAD STATS
+    =========================================================
+    */
+
+    async function loadStats() {
+
+        try {
+
+            const data =
+                await apiFetch(
+                    "/dashboard/stats"
+                );
+
+
+            document.getElementById(
+                "failedPayments"
+            ).innerText =
+                data.total_failed_payments ?? 0;
+
+
+            document.getElementById(
+                "revenueAtRisk"
+            ).innerText =
+                formatCurrency(
+                    data.total_revenue_at_risk
+                );
+
+
+            document.getElementById(
+                "highPriorityCases"
+            ).innerText =
+                data.high_priority_cases ?? 0;
+
+
+            document.getElementById(
+                "estimatedRecoverable"
+            ).innerText =
+                formatCurrency(
+                    data.estimated_recoverable
+                );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Failed to load stats:",
+                error
+            );
+
+
+            document.getElementById(
+                "failedPayments"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "revenueAtRisk"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "highPriorityCases"
+            ).innerText = "-";
+
+
+            document.getElementById(
+                "estimatedRecoverable"
+            ).innerText = "-";
+
+        }
+
+    }
+
+
+    /*
+    =========================================================
+    LOAD RECOVERY CASES
+    =========================================================
+    */
+
+    async function loadCases() {
+
+        const body =
+            document.getElementById(
+                "casesBody"
+            );
+
+
+        try {
+
+            const data =
+                await apiFetch(
+                    "/recovery-cases"
+                );
+
+
+            if (
+                !data.cases ||
+                data.cases.length === 0
+            ) {
+
+                body.innerHTML = `
+                    <tr>
+                        <td
+                            colspan="8"
+                            class="message"
+                        >
+                            No recovery cases found.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+
+            body.innerHTML =
+                data.cases
+                    .map(renderCase)
+                    .join("");
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Failed to load cases:",
+                error
+            );
+
+
+            body.innerHTML = `
+                <tr>
+                    <td
+                        colspan="8"
+                        class="message error"
+                    >
+                        Failed to load recovery cases.
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
+    /*
+    =========================================================
+    RENDER RECOVERY CASE
+    =========================================================
+    */
+
+    function renderCase(caseData) {
+
+        const probability =
+            caseData.recovery_probability != null
+                ? Math.round(
+                    Number(
+                        caseData.recovery_probability
+                    ) * 100
+                )
+                : 0;
+
+
+        const priority =
+            caseData.priority ||
+            "medium";
+
+
+        let priorityClass =
+            "badge-medium";
+
+
+        if (priority === "high") {
+
+            priorityClass =
+                "badge-high";
+
+        }
+
+        else if (priority === "low") {
+
+            priorityClass =
+                "badge-low";
+
+        }
+
+
+        const status =
+            caseData.status ||
+            "open";
+
+
+        const statusClass =
+            status === "recovered"
+                ? "badge-recovered"
+                : "badge-open";
+
+
+        const isRecovered =
+            status === "recovered";
+
+
+        const caseId =
+            String(
+                caseData.case_id || ""
+            );
+
+
+        const paymentId =
+            String(
+                caseData.payment_id || "-"
+            );
+
+
+        const failure =
+            caseData.failure_type ||
+            caseData.failure_reason ||
+            "-";
+
+
+        const action =
+            caseData.recommended_action ||
+            "-";
+
+
+        return `
+
+            <tr>
+
+                <td>
+
+                    <div class="case-id">
+                        ${escapeHtml(caseId)}
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    <div class="payment-id">
+                        ${escapeHtml(paymentId)}
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    ${formatCurrency(
+                        convertPaiseToRupees(
+                            caseData.amount
+                        )
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    ${escapeHtml(
+                        failure
+                    )}
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="badge ${priorityClass}"
+                    >
+                        ${escapeHtml(priority)}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="recovery-percent"
+                    >
+                        ${probability}%
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <div class="actions">
+
+                        ${
+                            !isRecovered
+                                ? `
+
+                            <button
+                                type="button"
+                                class="action-btn retry-btn"
+                                data-case-id="${escapeHtml(caseId)}"
+                                onclick="retryPayment(this.dataset.caseId)"
+                            >
+                                Retry Payment
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="action-btn message-btn"
+                                data-case-id="${escapeHtml(caseId)}"
+                                onclick="showCustomerMessage(this.dataset.caseId)"
+                            >
+                                Send Message
+                            </button>
+
+
+                            <button
+                                type="button"
+                                class="action-btn recover-btn"
+                                data-case-id="${escapeHtml(caseId)}"
+                                onclick="markRecovered(this.dataset.caseId)"
+                            >
+                                Mark Recovered
+                            </button>
+
+                        `
+                                : `
+
+                            <span
+                                style="color:#45dc91;"
+                            >
+                                ✓ Recovered
+                            </span>
+
+                        `
+
+                        }
+
+                    </div>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="badge ${statusClass}"
+                    >
+                        ${escapeHtml(status)}
+                    </span>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    /*
+    =========================================================
+    RETRY PAYMENT
+    =========================================================
+    */
+
+    async function retryPayment(
+        caseId
+    ) {
+
+        const confirmed =
+            confirm(
+                "Retry this failed payment?"
+            );
+
+
+        if (!confirmed) {
+
+            return;
+
+        }
+
+
+        const buttons =
+            document.querySelectorAll(
+                ".retry-btn"
+            );
+
+
+        buttons.forEach(
+            function(button) {
+
+                if (
+                    button.dataset.caseId ===
+                    caseId
+                ) {
+
+                    button.disabled =
+                        true;
+
+                    button.innerText =
+                        "Creating...";
+
+                }
+
+            }
+        );
+
+
+        const status =
+            document.getElementById(
+                "paymentStatus"
+            );
+
+
+        status.innerText =
+            "Creating recovery payment...";
+
+
+        try {
+
+            /*
+            Send request to:
+
+            POST /recovery-cases/{case_id}/retry
+            */
+
+            const data =
+                await apiFetch(
+                    "/recovery-cases/" +
+                    encodeURIComponent(caseId) +
+                    "/retry",
+                    {
+                        method: "POST"
+                    }
+                );
+
+
+            console.log(
+                "Retry response:",
+                data
+            );
+
+
+            if (
+                !data.success ||
+                !data.order
+            ) {
+
+                throw new Error(
+                    "Retry order creation failed."
+                );
+
+            }
+
+
+            const order =
+                data.order;
+
+
+            status.innerText =
+                "Opening Razorpay Checkout...";
+
+
+            const options = {
+
+                key:
+                    "rzp_test_TUUGlTzANU4XqL",
+
+                amount:
+                    order.amount,
+
+                currency:
+                    order.currency || "INR",
+
+                name:
+                    "RecoverIQ",
+
+                description:
+                    "RecoverIQ Recovery Payment",
+
+                order_id:
+                    order.id,
+
+
+                handler:
+                    async function(response) {
+
+                        console.log(
+                            "Recovery payment successful:",
+                            response
+                        );
+
+
+                        status.innerText =
+                            "Recovery payment successful!";
+
+
+                        alert(
+                            "Payment recovered successfully!\n\n" +
+                            "Payment ID: " +
+                            response.razorpay_payment_id
+                        );
+
+
+                        /*
+                        Mark case as recovered.
+                        */
+
+                        try {
+
+                            await apiFetch(
+                                "/recovery-cases/" +
+                                encodeURIComponent(caseId) +
+                                "/recover",
+                                {
+                                    method: "POST"
+                                }
+                            );
+
+                        }
+
+                        catch (error) {
+
+                            console.error(
+                                "Failed to mark recovered:",
+                                error
+                            );
+
+                        }
+
+
+                        await loadDashboard();
+
+                    },
+
+
+                modal: {
+
+                    ondismiss:
+                        function() {
+
+                            status.innerText =
+                                "Payment window closed.";
+
+                        }
+
+                },
+
+
+                theme: {
+
+                    color:
+                        "#3395ff"
+
+                }
+
+            };
+
+
+            const razorpay =
+                new Razorpay(
+                    options
+                );
+
+
+            razorpay.on(
+                "payment.failed",
+                function(response) {
+
+                    console.error(
+                        "Recovery payment failed:",
+                        response
+                    );
+
+
+                    status.innerText =
+                        "Recovery payment failed.";
+
+                }
+            );
+
+
+            razorpay.open();
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Retry payment error:",
+                error
+            );
+
+
+            status.innerText =
+                "Retry Error: " +
+                error.message;
+
+
+            alert(
+                "Retry payment failed:\n\n" +
+                error.message
+            );
+
+
+            buttons.forEach(
+                function(button) {
+
+                    if (
+                        button.dataset.caseId ===
+                        caseId
+                    ) {
+
+                        button.disabled =
+                            false;
+
+                        button.innerText =
+                            "Retry Payment";
+
+                    }
+
+                }
+            );
+
+        }
+
+    }
+
+
+    /*
+    =========================================================
+    SHOW CUSTOMER MESSAGE
+    =========================================================
+    */
+
+    async function showCustomerMessage(
+        caseId
+    ) {
+
+        try {
+
+            const data =
+                await apiFetch(
+                    "/recovery-cases/" +
+                    encodeURIComponent(caseId) +
+                    "/message",
+                    {
+                        method: "POST"
+                    }
+                );
+
+
+            document.getElementById(
+                "modalMessage"
+            ).innerText =
+                data.message ||
+                "No recovery message available.";
+
+
+            document.getElementById(
+                "messageModal"
+            ).style.display =
+                "flex";
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Message error:",
+                error
+            );
+
+
+            alert(
+                "Failed to get customer message:\n\n" +
+                error.message
+            );
+
+        }
+
+    }
+
+
+    /*
+    =========================================================
+    CLOSE MESSAGE MODAL
+    =========================================================
+    */
+
+    function closeMessageModal() {
+
+        document.getElementById(
+            "messageModal"
+        ).style.display =
+            "none";
+
+    }
+
+
+    /*
+    =========================================================
+    MARK RECOVERED
+    =========================================================
+    */
+
+    async function markRecovered(
+        caseId
+    ) {
+
+        const confirmed =
+            confirm(
+                "Mark this case as recovered?"
+            );
+
+
+        if (!confirmed) {
+
+            return;
+
+        }
+
+
+        try {
+
+            await apiFetch(
+                "/recovery-cases/" +
+                encodeURIComponent(caseId) +
+                "/recover",
+                {
+                    method: "POST"
+                }
+            );
+
+
+            alert(
+                "Recovery case marked as recovered."
+            );
+
+
+            await loadDashboard();
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Mark recovered error:",
+                error
+            );
+
+
+            alert(
+                "Failed to mark case as recovered:\n\n" +
+                error.message
+            );
+
+        }
+
+    }
+
+
+    /*
+    =========================================================
+    NORMAL ₹500 PAYMENT
+    =========================================================
+    */
+
+    async function startPayment() {
+
+        const status =
+            document.getElementById(
+                "paymentStatus"
+            );
+
+
+        const payButton =
+            document.getElementById(
+                "payButton"
+            );
+
+
+        payButton.disabled =
+            true;
+
+
+        status.innerText =
+            "Creating Razorpay order...";
+
+
+        try {
+
+            /*
+            Create order:
+
+            POST /orders
+            */
+
+            const data =
+                await apiFetch(
+                    "/orders",
+                    {
+                        method: "POST",
+
+                        body:
+                            JSON.stringify({
+                                amount: 50000,
+                                currency: "INR"
+                            })
+                    }
+                );
+
+
+            console.log(
+                "Order response:",
+                data
+            );
+
+
+            if (
+                !data.success ||
+                !data.order
+            ) {
+
+                throw new Error(
+                    "Order creation failed."
+                );
+
+            }
+
+
+            const order =
+                data.order;
+
+
+            status.innerText =
+                "Opening Razorpay Checkout...";
+
+
+            const options = {
+
+                key:
+                    "rzp_test_TUUGlTzANU4XqL",
+
+                amount:
+                    order.amount,
+
+                currency:
+                    order.currency || "INR",
+
+                name:
+                    "RecoverIQ",
+
+                description:
+                    "RecoverIQ Test Payment",
+
+                order_id:
+                    order.id,
+
+
+                handler:
+                    function(response) {
+
+                        console.log(
+                            "Payment successful:",
+                            response
+                        );
+
+
+                        status.innerText =
+                            "Payment successful!";
+
+
+                        alert(
+                            "Payment successful!\n\n" +
+                            "Payment ID: " +
+                            response.razorpay_payment_id
+                        );
+
+
+                        /*
+                        Refresh after a successful payment.
+                        */
+
+                        setTimeout(
+                            loadDashboard,
+                            2000
+                        );
+
+                    },
+
+
+                modal: {
+
+                    ondismiss:
+                        function() {
+
+                            status.innerText =
+                                "Payment window closed.";
+
+                            payButton.disabled =
+                                false;
+
+                        }
+
+                },
+
+
+                theme: {
+
+                    color:
+                        "#3395ff"
+
+                }
+
+            };
+
+
+            const razorpay =
+                new Razorpay(
+                    options
+                );
+
+
+            /*
+            Razorpay payment failure.
+            */
+
+            razorpay.on(
+                "payment.failed",
+                function(response) {
+
+                    console.error(
+                        "Payment failed:",
+                        response
+                    );
+
+
+                    status.innerText =
+                        "Payment failed. RecoverIQ is processing the failure...";
+
+
+                    /*
+                    Razorpay webhook should create
+                    the recovery case.
+
+                    Wait a few seconds, then refresh.
+                    */
+
+                    setTimeout(
+                        loadDashboard,
+                        4000
+                    );
+
+
+                    payButton.disabled =
+                        false;
+
+                }
+            );
+
+
+            razorpay.open();
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Payment error:",
+                error
+            );
+
+
+            status.innerText =
+                "Error: " +
+                error.message;
+
+
+            payButton.disabled =
+                false;
+
+        }
+
+    }
+
+
+    /*
+    =========================================================
+    CURRENCY FORMAT
+    =========================================================
+    */
+
+    function formatCurrency(
+        amount
+    ) {
+
+        return (
+            "₹" +
+            Number(
+                amount || 0
+            ).toLocaleString(
+                "en-IN"
+            )
+        );
+
+    }
+
+
+    /*
+    =========================================================
+    PAISE → RUPEES
+    =========================================================
+    */
+
+    function convertPaiseToRupees(
+        amount
+    ) {
+
+        return (
+            Number(
+                amount || 0
+            ) / 100
+        );
+
+    }
+
+
+    /*
+    =========================================================
+    HTML ESCAPE
+    =========================================================
+    */
+
+    function escapeHtml(
+        value
+    ) {
+
+        return String(
+            value ?? ""
+        )
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+    }
+
+
+    /*
+    =========================================================
+    CLOSE MODAL WHEN CLICKING OUTSIDE
+    =========================================================
+    */
+
+    window.addEventListener(
+        "click",
+        function(event) {
+
+            const modal =
+                document.getElementById(
+                    "messageModal"
+                );
+
+
+            if (
+                event.target ===
+                modal
+            ) {
+
+                closeMessageModal();
+
+            }
+
+        }
+    );
+
+
+    /*
+    =========================================================
+    INITIAL LOAD
+    =========================================================
+    */
+
+    loadDashboard();
+
+</script>
+
+</body>
+
+</html>
