@@ -386,7 +386,7 @@ Check Git:
 git --version
 Installation
 1. Clone the Repository
-git clone https://github.com/YOUR_USERNAME/RecoverIQ.git
+git clone https://github.com/T2anish8/RecoverIQ.git
 
 Move into the project directory:
 
@@ -903,7 +903,7 @@ Connect Local Repository to GitHub
 
 Replace YOUR_USERNAME with your GitHub username:
 
-git remote add origin https://github.com/YOUR_USERNAME/RecoverIQ.git
+git remote add origin https://github.com/T2anish8/RecoverIQ.git
 
 Verify:
 
